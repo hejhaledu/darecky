@@ -10,6 +10,7 @@ Nahoře je karusel liniových dárků s jedním velkým uprostřed. Po vylosová
 - **Další** – potvrdí aktuální dárek jako definitivně vylosovaný.
 - **Losovat jiný** – dítě si vylosovalo vlastní dárek: ten se zavře a vrátí pro další děti, aktuálnímu dítěti se vylosuje jiný. Odmítnuté dárky se v rámci jednoho tahu sčítají.
 - Pokud už jiný dárek není, aplikace los nemění a nabídne tlačítko **Dítě dostalo rezervní dárek** (zruší tah, dárky se vrátí mezi dostupné).
+- **F** (pravý horní roh) – přepne na celou obrazovku. Pokud ji prohlížeč nepovolí, spouštějte aplikaci z plochy (Sdílet → Přidat na plochu).
 - **A** (pravý horní roh) – administrace: počet dárků 1–60 (výchozí 40), zrušení rozpracovaného tahu, vrácení posledního potvrzeného losu, nové losování. Rizikové akce vyžadují potvrzení.
 
 ## Ukládání
