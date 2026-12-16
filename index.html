@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Artimo Losování">
+<meta name="theme-color" content="#05072B">
+<title>Artimo – Vánoční losování dárků</title>
+<style>
+  @font-face {
+    font-family: 'Outfit';
+    font-style: normal;
+    font-display: block;
+    font-weight: 100 900;
+    src: url(fonts/outfit-latin-ext-wght-normal.woff2) format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  @font-face {
+    font-family: 'Outfit';
+    font-style: normal;
+    font-display: block;
+    font-weight: 100 900;
+    src: url(fonts/outfit-latin-wght-normal.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+
+  :root {
+    --bg: #05072B;
+    --bg2: #0A0F4A;
+    --solid: #0E1250;
+    --line: rgba(255,255,255,.10);
+    --line2: rgba(255,255,255,.16);
+    --text: #ECEEF8;
+    --mute: #9095BC;
+    --acc: #6E8BFF;
+    --gold: #F5D3A8;
+    --gold2: #E9B97A;
+    --glass: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.03));
+    --shadow: 0 10px 30px rgba(0,0,8,.35), inset 0 1px 0 rgba(255,255,255,.07);
+    --font: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 8% -8%, rgba(80,110,255,.30), transparent 70%),
+      radial-gradient(800px 600px at 100% 10%, rgba(130,90,255,.18), transparent 70%),
+      radial-gradient(900px 700px at 50% 110%, rgba(40,80,220,.22), transparent 70%),
+      linear-gradient(180deg, #05072B, #070A3A);
+  }
+  .snow { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
+    background:
+      radial-gradient(1.2px 1.2px at 7% 22%, #fff 50%, transparent 52%),
+      radial-gradient(1px 1px at 19% 64%, #fff 50%, transparent 52%),
+      radial-gradient(1.6px 1.6px at 31% 12%, var(--gold) 50%, transparent 52%),
+      radial-gradient(1px 1px at 44% 81%, #fff 50%, transparent 52%),
+      radial-gradient(1.3px 1.3px at 58% 28%, #fff 50%, transparent 52%),
+      radial-gradient(1px 1px at 69% 9%, #fff 50%, transparent 52%),
+      radial-gradient(1.6px 1.6px at 77% 58%, var(--gold) 50%, transparent 52%),
+      radial-gradient(1px 1px at 88% 18%, #fff 50%, transparent 52%),
+      radial-gradient(1.2px 1.2px at 94% 72%, #fff 50%, transparent 52%),
+      radial-gradient(1px 1px at 3% 90%, #fff 50%, transparent 52%);
+  }
+
+  .app {
+    height: 100vh; height: 100dvh;
+    display: flex; flex-direction: column;
+  }
+
+  /* horní lišta jako v Artimo Boardu */
+  .top {
+    flex: none;
+    display: flex; align-items: center; gap: 14px;
+    padding: calc(env(safe-area-inset-top) + 10px) max(18px, env(safe-area-inset-right)) 10px max(18px, env(safe-area-inset-left));
+    background: rgba(6,9,53,.85);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 6px 24px rgba(0,0,10,.35);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+  .brand svg { width: 30px; height: 30px; display: block; }
+  .brand .wm, .brand .sub { font-size: 18px; letter-spacing: 3px; font-weight: 700; line-height: 1; }
+  .brand .sub { color: var(--gold); }
+  .top .sp { flex: 1; }
+  .admin-btn {
+    width: 36px; height: 36px; border-radius: 11px;
+    background: var(--glass); border: 1px solid var(--line);
+    color: var(--mute); font: 600 15px/1 var(--font);
+    cursor: pointer;
+  }
+
+  /* karusel */
+  .stage {
+    flex: 1 1 auto; min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .floor {
+    position: absolute; left: 50%; bottom: 6%;
+    width: 60%; height: 18%;
+    transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(110,139,255,.22), transparent);
+    pointer-events: none;
+  }
+  .track { position: absolute; inset: 0; pointer-events: none; }
+  .gift {
+    position: absolute; left: 50%; top: 50%;
+    will-change: transform, opacity;
+  }
+  .gift svg { position: relative; width: 100%; height: 100%; display: block; overflow: visible; }
+  .halo {
+    position: absolute; left: 50%; top: 42%;
+    width: 230%; aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background:
+      repeating-conic-gradient(from 0deg, rgba(245,211,168,0) 0deg 9deg, rgba(245,211,168,.20) 12deg 15deg, rgba(245,211,168,0) 18deg 30deg);
+    -webkit-mask: radial-gradient(closest-side, #000 18%, rgba(0,0,0,.55) 45%, transparent 100%);
+    mask: radial-gradient(closest-side, #000 18%, rgba(0,0,0,.55) 45%, transparent 100%);
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    pointer-events: none;
+  }
+  .halo::after {
+    content: ""; position: absolute; inset: 22%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255,241,214,.55), rgba(245,211,168,.18) 55%, transparent);
+  }
+  .gift.current .halo { opacity: 1; animation: spin 40s linear infinite; }
+  @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+  .lid {
+    transform-box: view-box;
+    transform-origin: 100px 92px;
+    transition: transform 1s cubic-bezier(.22,1.25,.36,1);
+  }
+  .beam, .inner { opacity: 0; transition: opacity .9s ease .25s; }
+  .art { transition: opacity .6s ease; }
+  .num { transition: fill .5s ease; }
+  .num-ring { transition: stroke .5s ease, fill .5s ease; }
+
+  .gift.open .lid { transform: translate(0, -46px) rotate(-14deg); }
+  .gift.open .inner { opacity: 1; }
+  .gift.current .beam { opacity: 1; }
+  .gift.current .num { fill: var(--gold); }
+  .gift.current .num-ring { stroke: var(--gold); fill: #0A0F4A; }
+  .gift.current .num-glow { opacity: 1; }
+  .num-glow { opacity: 0; transition: opacity .8s ease .3s; }
+
+  .gift.done .art { opacity: .32; }
+  .gift.done .inner { opacity: 0; }
+  .gift.done .num { fill: var(--mute); }
+  .gift.done .num-ring { stroke: rgba(144,149,188,.5); stroke-dasharray: 5 5; }
+
+  /* jiskry */
+  .fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .spark {
+    position: absolute;
+    width: var(--s); height: var(--s);
+    margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+    background: radial-gradient(circle, #fff 0%, #FFF1D6 35%, var(--gold) 70%);
+    clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+    opacity: 0;
+  }
+  .spark.burst { animation: burst var(--t) cubic-bezier(.12,.75,.3,1) var(--d) forwards; }
+  .spark.twinkle { animation: twinkle var(--t) ease-in-out var(--d) infinite; }
+  .dot {
+    position: absolute; width: var(--s); height: var(--s);
+    margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+    border-radius: 50%;
+    background: #FFF1D6;
+    box-shadow: 0 0 8px 2px rgba(245,211,168,.7);
+    opacity: 0;
+    animation: rise var(--t) ease-out var(--d) forwards;
+  }
+  @keyframes burst {
+    0% { transform: translate(0,0) scale(.2) rotate(0deg); opacity: 0; }
+    12% { opacity: 1; }
+    70% { opacity: .9; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--r)); opacity: 0; }
+  }
+  @keyframes twinkle {
+    0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+    50% { transform: scale(1) rotate(45deg); opacity: 1; }
+  }
+  @keyframes rise {
+    0% { transform: translate(0,0); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+  }
+
+  .no-anim *, .no-anim *::before, .no-anim *::after { transition: none !important; }
+
+  /* přehled čísel */
+  .map {
+    flex: none;
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 6px;
+    margin: 0 auto;
+    padding: 6px 16px 2px;
+  }
+  .chip {
+    width: var(--chip, 28px); height: var(--chip, 28px);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: calc(var(--chip, 28px) * .43);
+    font-weight: 500;
+    color: var(--text);
+    border: 1px solid var(--line2);
+    transition: background .4s, color .4s, border-color .4s;
+  }
+  .chip.done { color: rgba(144,149,188,.55); border-color: transparent; background: rgba(255,255,255,.035); }
+  .chip.current { color: var(--bg); background: var(--gold); border-color: var(--gold); font-weight: 700; }
+
+  /* ovládání */
+  .notice {
+    flex: none; text-align: center;
+    font-size: 17px; color: var(--gold);
+    padding: 0 16px;
+  }
+  .notice:not(:empty) { padding-top: 10px; }
+  .notice .warn { color: #FFE066; font-size: 15px; }
+  .notice .btn { margin-top: 10px; }
+  .controls {
+    flex: none;
+    display: flex; gap: 16px; justify-content: center;
+    padding: 14px 18px max(18px, calc(env(safe-area-inset-bottom) + 10px));
+  }
+  .btn {
+    appearance: none;
+    font-family: var(--font);
+    cursor: pointer;
+    border-radius: 16px;
+    border: 1px solid var(--line2);
+    background: var(--glass);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    transition: transform .1s, opacity .2s;
+  }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn-main {
+    min-width: min(320px, 42vw);
+    min-height: 72px;
+    padding: 0 34px;
+    font-size: 28px; font-weight: 600; letter-spacing: .5px;
+    color: #11143F;
+    border: 1px solid rgba(255,241,214,.6);
+    background: linear-gradient(180deg, #FFEBD0 0%, var(--gold) 50%, var(--gold2) 100%);
+    box-shadow: 0 8px 28px rgba(245,211,168,.28), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn-main:disabled { box-shadow: none; }
+  .btn-sec {
+    min-width: min(280px, 38vw);
+    min-height: 72px;
+    padding: 0 28px;
+    font-size: 24px; font-weight: 500;
+  }
+  .btn-sm { min-height: 46px; padding: 0 20px; font-size: 17px; font-weight: 500; }
+  .btn-acc { background: linear-gradient(180deg, #4F68E0, #3146B8); border-color: rgba(140,160,255,.45); color: #fff; font-weight: 600; }
+  .btn-danger { color: #FF8A8A; border-color: rgba(255,107,107,.35); }
+
+  /* administrace */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(2,3,20,.6);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .panel {
+    width: min(480px, 100%);
+    max-height: 100%; overflow-y: auto;
+    background: linear-gradient(180deg, rgba(20,26,90,.96), rgba(10,15,74,.96));
+    border: 1px solid var(--line2);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    -webkit-user-select: text; user-select: text;
+  }
+  .panel h2 { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacing: .3px; }
+  .panel section { padding: 14px 0; border-top: 1px solid var(--line); }
+  .panel label { display: block; color: var(--mute); font-size: 14px; margin-bottom: 8px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .panel input[type=number] {
+    width: 110px; height: 46px;
+    font: 500 22px var(--font); text-align: center;
+    color: var(--text);
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--line2);
+    border-radius: 11px;
+    outline: none;
+  }
+  .panel input[type=number]:focus { border-color: var(--acc); }
+  .panel .info { font-size: 15px; line-height: 1.5; }
+  .panel .history { font-size: 14px; color: var(--mute); margin-top: 4px; word-break: break-word; }
+  .panel .err { color: #FFE066; font-size: 14px; min-height: 1em; margin-top: 8px; }
+  .panel .footer { display: flex; justify-content: flex-end; padding-top: 14px; border-top: 1px solid var(--line); }
+  .confirm-box { display: none; }
+  .confirm-box.show { display: block; }
+  .confirm-box p { font-size: 17px; line-height: 1.5; margin: 0 0 18px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-height: 640px) {
+    .btn-main, .btn-sec { min-height: 56px; font-size: 22px; }
+    .top { padding-top: calc(env(safe-area-inset-top) + 6px); padding-bottom: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 1ms !important; transition-delay: 0s !important; animation: none !important; }
+    .fx { display: none; }
+  }
+</style>
+</head>
+<body class="no-anim">
+<div class="snow"></div>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 1200 1200" aria-hidden="true"><rect width="1200" height="1200" rx="220" fill="#000255"/><polygon points="493.1,221.8 710.0,221.8 995.2,978.2 776.7,978.2 600.0,449.6 420.2,978.2 204.8,978.2" fill="#fff"/></svg>
+      <span class="wm">ARTIMO</span><span class="sub">VÁNOČNÍ LOSOVÁNÍ</span>
+    </div>
+    <div class="sp"></div>
+    <button class="admin-btn" id="adminBtn" type="button" aria-label="Administrace">A</button>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="floor"></div>
+    <div class="track" id="track"></div>
+    <div class="fx" id="fx"></div>
+  </main>
+
+  <div class="map" id="map" aria-hidden="true"></div>
+  <div class="notice" id="notice" aria-live="polite"></div>
+  <div class="controls" id="controls"></div>
+  <div class="sr" id="announcer" aria-live="assertive"></div>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+  <div class="panel">
+    <div id="adminMain">
+      <h2 id="adminTitle">Administrace</h2>
+      <section>
+        <label for="countInput">Celkový počet dárků (1–60)</label>
+        <div class="row">
+          <input type="number" id="countInput" min="1" max="60" step="1" inputmode="numeric">
+          <button class="btn btn-sm btn-acc" id="applyCount" type="button">Použít</button>
+        </div>
+        <div class="err" id="countErr"></div>
+      </section>
+      <section>
+        <div class="info" id="adminInfo"></div>
+        <div class="history" id="adminHistory"></div>
+      </section>
+      <section>
+        <div class="row">
+          <button class="btn btn-sm" id="cancelDraw" type="button">Zrušit rozpracovaný tah</button>
+          <button class="btn btn-sm" id="undoLast" type="button">Vrátit poslední los</button>
+          <button class="btn btn-sm btn-danger" id="resetAll" type="button">Nové losování</button>
+        </div>
+        <div class="err" id="actionErr"></div>
+      </section>
+      <div class="footer">
+        <button class="btn btn-sm btn-acc" id="closeAdmin" type="button">Zavřít</button>
+      </div>
+    </div>
+    <div class="confirm-box" id="confirmBox">
+      <h2>Potvrzení</h2>
+      <p id="confirmText"></p>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn btn-sm" id="confirmNo" type="button">Zpět</button>
+        <button class="btn btn-sm btn-acc" id="confirmYes" type="button">Ano, pokračovat</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'artimo-gift-draw-v1';
+  var DEFAULT_TOTAL = 40;
+  var MAX_TOTAL = 60;
+  var OPEN_MS = 1100;      // otevření víka a efekty
+  var CLOSE_MS = 450;      // zavření odmítnutého dárku
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function reduced() { return !!(mq && mq.matches); }
+
+  // ---------- stav ----------
+  var state = freshState(DEFAULT_TOTAL);
+  var busy = false;
+  var storageOk = true;
+  var storageMsg = '';
+  var noAlternative = false;
+
+  function freshState(total) { return { v: 1, total: total, confirmed: [], current: null, rejected: [] }; }
+  function isInt(x) { return typeof x === 'number' && isFinite(x) && Math.floor(x) === x; }
+
+  function validate(s) {
+    if (!s || typeof s !== 'object') return null;
+    if (!isInt(s.total) || s.total < 1 || s.total > MAX_TOTAL) return null;
+    var n = s.total;
+    var ok = function (x) { return isInt(x) && x >= 1 && x <= n; };
+    if (!Array.isArray(s.confirmed) || !Array.isArray(s.rejected)) return null;
+    var seen = {};
+    for (var i = 0; i < s.confirmed.length; i++) {
+      var c = s.confirmed[i];
+      if (!ok(c) || seen[c]) return null;
+      seen[c] = 1;
+    }
+    var cur = s.current;
+    if (cur !== null) {
+      if (!ok(cur) || seen[cur]) return null;
+      seen[cur] = 1;
+    }
+    for (var j = 0; j < s.rejected.length; j++) {
+      var r = s.rejected[j];
+      if (!ok(r) || seen[r]) return null;
+      seen[r] = 1;
+    }
+    if (cur === null && s.rejected.length) return null;
+    return { v: 1, total: n, confirmed: s.confirmed.slice(), current: cur, rejected: s.rejected.slice() };
+  }
+
+  function testStorage() {
+    try {
+      var k = STORAGE_KEY + '-test';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function load() {
+    storageOk = testStorage();
+    if (!storageOk) {
+      storageMsg = 'Ukládání v tomto prohlížeči nefunguje. Po obnovení stránky se stav losování ztratí.';
+      return;
+    }
+    var raw = null;
+    try { raw = window.localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    if (raw === null) return;
+    var parsed = null;
+    try { parsed = validate(JSON.parse(raw)); } catch (e) {}
+    if (parsed) { state = parsed; return; }
+    var t = DEFAULT_TOTAL;
+    try { var o = JSON.parse(raw); if (o && isInt(o.total) && o.total >= 1 && o.total <= MAX_TOTAL) t = o.total; } catch (e) {}
+    state = freshState(t);
+    storageMsg = 'Uložený stav byl poškozený, proto začíná nové losování.';
+    save();
+  }
+
+  function save() {
+    if (!storageOk) return false;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (e) {
+      storageOk = false;
+      storageMsg = 'Stav se nepodařilo uložit. Po obnovení stránky se losování může ztratit.';
+      return false;
+    }
+  }
+
+  // ---------- logika ----------
+  function randomIndex(n) {
+    if (window.crypto && window.crypto.getRandomValues) {
+      var buf = new Uint32Array(1);
+      var limit = Math.floor(0x100000000 / n) * n;
+      do { window.crypto.getRandomValues(buf); } while (buf[0] >= limit);
+      return buf[0] % n;
+    }
+    return Math.floor(Math.random() * n);
+  }
+
+  function doneSet() {
+    var s = {};
+    state.confirmed.forEach(function (x) { s[x] = 1; });
+    return s;
+  }
+
+  function candidates() {
+    var ex = doneSet();
+    if (state.current !== null) ex[state.current] = 1;
+    state.rejected.forEach(function (x) { ex[x] = 1; });
+    var out = [];
+    for (var i = 1; i <= state.total; i++) if (!ex[i]) out.push(i);
+    return out;
+  }
+
+  function finished() { return state.confirmed.length >= state.total; }
+
+  function setBusy(v) { busy = v; renderControls(); }
+
+  function draw() {
+    if (busy || state.current !== null || finished()) return;
+    var pool = candidates();
+    if (!pool.length) return;
+    state.current = pool[randomIndex(pool.length)];
+    state.rejected = [];
+    noAlternative = false;
+    save();
+    revealCurrent(0);
+  }
+
+  function nextChild() {
+    if (busy || state.current === null) return;
+    state.confirmed.push(state.current);
+    state.current = null;
+    state.rejected = [];
+    noAlternative = false;
+    save();
+    clearFx();
+    renderGifts();
+  }
+
+  function drawOther() {
+    if (busy || state.current === null) return;
+    var pool = candidates();
+    if (!pool.length) { noAlternative = true; renderControls(); return; }
+    state.rejected.push(state.current);
+    state.current = pool[randomIndex(pool.length)];
+    noAlternative = false;
+    save();
+    // odmítnutý dárek se nejdřív zavře, pak se pás posune k novému
+    clearFx();
+    renderGifts(true);
+    revealCurrent(reduced() ? 0 : CLOSE_MS);
+  }
+
+  function cancelDraw() {
+    if (state.current === null) return;
+    state.current = null;
+    state.rejected = [];
+    noAlternative = false;
+    save();
+    clearFx();
+    renderGifts();
+  }
+
+  function undoLast() {
+    if (state.current !== null || !state.confirmed.length) return;
+    state.confirmed.pop();
+    save();
+    renderGifts();
+  }
+
+  function resetAll(total) {
+    var changed = total !== state.total;
+    state = freshState(total);
+    noAlternative = false;
+    save();
+    clearFx();
+    if (changed) buildGifts();
+    focus = Math.ceil(total / 2);
+    renderGifts();
+    place();
+  }
+
+  // ---------- dárky ----------
+  var stage = document.getElementById('stage');
+  var track = document.getElementById('track');
+  var fx = document.getElementById('fx');
+  var mapEl = document.getElementById('map');
+  var controls = document.getElementById('controls');
+  var notice = document.getElementById('notice');
+  var announcer = document.getElementById('announcer');
+  var gifts = [];
+  var chips = [];
+  var focus = 1;          // pozice pásu (číslo dárku uprostřed, může být neceločíselné)
+  var giftW = 200, stageW = 800;
+  var anim = null;
+
+  function el(name, attrs, parent) {
+    var e = document.createElementNS(SVG_NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function sharedDefs() {
+    var svg = el('svg', { width: 0, height: 0, 'aria-hidden': 'true', style: 'position:absolute' });
+    var defs = el('defs', {}, svg);
+    var b = el('linearGradient', { id: 'gBeam', x1: 0, y1: 1, x2: 0, y2: 0 }, defs);
+    el('stop', { offset: '0%', 'stop-color': '#FFF1D6', 'stop-opacity': '.75' }, b);
+    el('stop', { offset: '60%', 'stop-color': '#F5D3A8', 'stop-opacity': '.18' }, b);
+    el('stop', { offset: '100%', 'stop-color': '#F5D3A8', 'stop-opacity': '0' }, b);
+    var r = el('radialGradient', { id: 'gInner', cx: '50%', cy: '50%', r: '50%' }, defs);
+    el('stop', { offset: '0%', 'stop-color': '#FFF7E6', 'stop-opacity': '1' }, r);
+    el('stop', { offset: '100%', 'stop-color': '#F5D3A8', 'stop-opacity': '0' }, r);
+    var f = el('filter', { id: 'fGlow', x: '-50%', y: '-50%', width: '200%', height: '200%' }, defs);
+    el('feGaussianBlur', { stdDeviation: 6 }, f);
+    document.body.insertBefore(svg, document.body.firstChild);
+  }
+
+  // liniový dárek, viewBox 200 × 230
+  function makeGift(num) {
+    var goldBox = num % 2 === 1;
+    var line = goldBox ? '#F5D3A8' : '#ECEEF8';
+    var ribbon = goldBox ? '#ECEEF8' : '#F5D3A8';
+    var sw = 2.6;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'gift';
+    wrap.dataset.num = num;
+    wrap.setAttribute('role', 'img');
+
+    var halo = document.createElement('div');
+    halo.className = 'halo';
+    wrap.appendChild(halo);
+
+    var svg = el('svg', { viewBox: '0 0 200 230', 'aria-hidden': 'true' });
+    el('path', { 'class': 'beam', d: 'M40 102 L-10 -40 L210 -40 L160 102 Z', fill: 'url(#gBeam)' }, svg);
+
+    var art = el('g', { 'class': 'art', fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+    // tělo
+    el('rect', { x: 32, y: 102, width: 136, height: 118, rx: 12, stroke: line, 'stroke-width': sw, fill: 'rgba(255,255,255,.035)' }, art);
+    el('rect', { x: 41, y: 111, width: 118, height: 100, rx: 7, stroke: line, 'stroke-width': 1, 'stroke-opacity': .28 }, art);
+    el('path', { d: 'M92 102 V220 M108 102 V220', stroke: ribbon, 'stroke-width': sw }, art);
+    // světlo uvnitř
+    el('ellipse', { 'class': 'inner', cx: 100, cy: 103, rx: 64, ry: 7, fill: 'url(#gInner)' }, art);
+    // víko a mašle
+    var lid = el('g', { 'class': 'lid' }, art);
+    el('path', { d: 'M100 84 C88 52 54 46 58 68 C61 84 86 86 100 84 Z', stroke: ribbon, 'stroke-width': sw }, lid);
+    el('path', { d: 'M100 84 C112 52 146 46 142 68 C139 84 114 86 100 84 Z', stroke: ribbon, 'stroke-width': sw }, lid);
+    el('path', { d: 'M76 66 C82 70 90 76 98 82 M124 66 C118 70 110 76 102 82', stroke: ribbon, 'stroke-width': 1, 'stroke-opacity': .5 }, lid);
+    el('rect', { x: 24, y: 84, width: 152, height: 22, rx: 7, stroke: line, 'stroke-width': sw, fill: 'rgba(10,15,74,.55)' }, lid);
+    el('path', { d: 'M92 84 V106 M108 84 V106', stroke: ribbon, 'stroke-width': sw }, lid);
+    el('ellipse', { cx: 100, cy: 83, rx: 9, ry: 7, stroke: ribbon, 'stroke-width': sw, fill: '#0A0F4A' }, lid);
+    // drobné hvězdičky na krabici
+    el('path', { d: 'M56 196 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 Z', stroke: line, 'stroke-width': 1, 'stroke-opacity': .55 }, art);
+    el('path', { d: 'M144 124 l1.5 -4.5 l1.5 4.5 l4.5 1.5 l-4.5 1.5 l-1.5 4.5 l-1.5 -4.5 l-4.5 -1.5 Z', stroke: line, 'stroke-width': 1, 'stroke-opacity': .55 }, art);
+
+    // číslo
+    el('circle', { 'class': 'num-glow', cx: 100, cy: 160, r: 36, fill: '#F5D3A8', 'fill-opacity': .45, filter: 'url(#fGlow)' }, svg);
+    el('circle', { 'class': 'num-ring', cx: 100, cy: 160, r: 32, stroke: line, 'stroke-width': sw, fill: '#070A3A' }, svg);
+    var t = el('text', {
+      'class': 'num', x: 100, y: 161, 'text-anchor': 'middle', 'dominant-baseline': 'central',
+      'font-size': num >= 10 ? 34 : 38, 'font-weight': 600,
+      'font-family': "Outfit, -apple-system, 'Helvetica Neue', Arial, sans-serif",
+      fill: '#ECEEF8'
+    }, svg);
+    t.textContent = String(num);
+
+    wrap.appendChild(svg);
+    return wrap;
+  }
+
+  function buildGifts() {
+    track.innerHTML = '';
+    mapEl.innerHTML = '';
+    gifts = []; chips = [];
+    for (var i = 1; i <= state.total; i++) {
+      var g = makeGift(i);
+      gifts.push(g);
+      track.appendChild(g);
+      var c = document.createElement('div');
+      c.className = 'chip';
+      c.textContent = i;
+      chips.push(c);
+      mapEl.appendChild(c);
+    }
+    layout();
+  }
+
+  function renderGifts(skipControls) {
+    var done = doneSet();
+    for (var i = 0; i < gifts.length; i++) {
+      var num = i + 1;
+      var cur = state.current === num && !gifts[i].dataset.hold;
+      var isDone = !!done[num];
+      gifts[i].classList.toggle('current', cur);
+      gifts[i].classList.toggle('done', isDone);
+      gifts[i].classList.toggle('open', cur || isDone);
+      gifts[i].setAttribute('aria-label', 'Dárek ' + num + (state.current === num ? ', právě vylosovaný' : isDone ? ', již vylosovaný' : ''));
+      chips[i].classList.toggle('current', cur);
+      chips[i].classList.toggle('done', isDone);
+    }
+    if (!skipControls) renderControls();
+  }
+
+  // ---------- karusel ----------
+  function layout() {
+    stageW = stage.clientWidth;
+    var H = stage.clientHeight;
+    if (!stageW || !H) return;
+    giftW = Math.max(90, Math.min(stageW * 0.34, (H - 20) / 1.2, 460));
+    for (var i = 0; i < gifts.length; i++) {
+      var g = gifts[i];
+      g.style.width = giftW + 'px';
+      g.style.height = (giftW * 1.15) + 'px';
+      g.style.marginLeft = (-giftW / 2) + 'px';
+      g.style.marginTop = (-giftW * 1.15 / 2 + giftW * 0.06) + 'px';
+    }
+    // přehled čísel – vyvážené řádky
+    var chip = Math.max(22, Math.min(32, Math.floor(stageW / 34)));
+    var gap = 6;
+    var avail = Math.min(stageW, window.innerWidth) - 32;
+    var perRowMax = Math.max(1, Math.floor((avail + gap) / (chip + gap)));
+    var rows = Math.ceil(state.total / perRowMax);
+    var perRow = Math.ceil(state.total / rows);
+    mapEl.style.setProperty('--chip', chip + 'px');
+    mapEl.style.maxWidth = (perRow * (chip + gap) - gap + 32) + 'px';
+    place();
+  }
+
+  function place() {
+    var half = stageW / 2;
+    for (var i = 0; i < gifts.length; i++) {
+      var d = (i + 1) - focus;
+      var ad = Math.abs(d);
+      var g = gifts[i];
+      if (ad > 2.9) { g.style.visibility = 'hidden'; continue; }
+      g.style.visibility = '';
+      var x = (d < 0 ? -1 : 1) * half * 1.12 * (1 - Math.exp(-0.72 * ad));
+      var s = 0.36 + 0.64 * Math.exp(-0.95 * ad);
+      var y = (1 - s) * giftW * 0.32;
+      var op = ad < 1.8 ? 1 : Math.max(0, 1 - (ad - 1.8) / 1.0);
+      g.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + s.toFixed(4) + ')';
+      g.style.opacity = op.toFixed(3);
+      g.style.zIndex = String(200 - Math.round(ad * 20));
+    }
+  }
+
+  function ease(t) { return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2; }
+
+  function scrollTo(target, done) {
+    if (anim) cancelAnimationFrame(anim.raf);
+    var from = focus;
+    var dist = Math.abs(target - from);
+    if (reduced() || dist < 0.001) { focus = target; place(); done(); return; }
+    var dur = Math.min(3400, Math.max(1300, 900 + dist * 140));
+    var t0 = performance.now();
+    anim = { raf: 0 };
+    var step = function (now) {
+      var t = Math.min(1, (now - t0) / dur);
+      focus = from + (target - from) * ease(t);
+      place();
+      if (t < 1) anim.raf = requestAnimationFrame(step);
+      else { anim = null; done(); }
+    };
+    anim.raf = requestAnimationFrame(step);
+  }
+
+  // posune pás na aktuální dárek a otevře ho
+  function revealCurrent(delay) {
+    var num = state.current;
+    var g = gifts[num - 1];
+    g.dataset.hold = '1';      // zatím zavřený
+    renderGifts(true);
+    setBusy(true);
+    setTimeout(function () {
+      scrollTo(num, function () {
+        delete g.dataset.hold;
+        renderGifts(true);
+        announce('Vylosováno číslo ' + num);
+        if (!reduced()) burst();
+        setTimeout(function () {
+          if (state.current === num) twinkles();
+          setBusy(false);
+        }, reduced() ? 50 : OPEN_MS);
+      });
+    }, delay || 0);
+  }
+
+  // ---------- efekty ----------
+  function clearFx() { fx.innerHTML = ''; }
+
+  function centerPoint() {
+    // střed otevřeného dárku (ústí krabice) v souřadnicích pódia
+    var H = stage.clientHeight;
+    var top = H / 2 - giftW * 1.15 / 2 + giftW * 0.06;
+    return { x: stageW / 2, y: top + giftW * 1.15 * (102 / 230), boxY: top + giftW * 1.15 * (160 / 230) };
+  }
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  function burst() {
+    clearFx();
+    var c = centerPoint();
+    var R = giftW;
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < 34; i++) {
+      var s = document.createElement('div');
+      s.className = 'spark burst';
+      var ang = rnd(-Math.PI * 0.95, -Math.PI * 0.05);
+      var dist = rnd(R * 0.35, R * 1.05);
+      s.style.left = c.x + 'px';
+      s.style.top = c.y + 'px';
+      s.style.setProperty('--s', rnd(8, 22).toFixed(0) + 'px');
+      s.style.setProperty('--dx', (Math.cos(ang) * dist * 1.25).toFixed(0) + 'px');
+      s.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(0) + 'px');
+      s.style.setProperty('--r', rnd(-180, 180).toFixed(0) + 'deg');
+      s.style.setProperty('--t', rnd(1.1, 2.1).toFixed(2) + 's');
+      s.style.setProperty('--d', rnd(0.15, 0.45).toFixed(2) + 's');
+      frag.appendChild(s);
+    }
+    for (var j = 0; j < 22; j++) {
+      var d = document.createElement('div');
+      d.className = 'dot';
+      d.style.left = (c.x + rnd(-R * 0.3, R * 0.3)) + 'px';
+      d.style.top = c.y + 'px';
+      d.style.setProperty('--s', rnd(2, 5).toFixed(1) + 'px');
+      d.style.setProperty('--dx', rnd(-R * 0.25, R * 0.25).toFixed(0) + 'px');
+      d.style.setProperty('--dy', (-rnd(R * 0.4, R * 0.95)).toFixed(0) + 'px');
+      d.style.setProperty('--t', rnd(1.6, 3).toFixed(2) + 's');
+      d.style.setProperty('--d', rnd(0.2, 0.9).toFixed(2) + 's');
+      frag.appendChild(d);
+    }
+    fx.appendChild(frag);
+  }
+
+  function twinkles() {
+    if (reduced()) return;
+    // jemné třpytky kolem otevřeného dárku, dokud zůstává vylosovaný
+    var old = fx.querySelectorAll('.burst, .dot');
+    var c = centerPoint();
+    var R = giftW;
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < 14; i++) {
+      var s = document.createElement('div');
+      s.className = 'spark twinkle';
+      var ang = rnd(0, Math.PI * 2);
+      var dist = rnd(R * 0.55, R * 0.85);
+      s.style.left = (c.x + Math.cos(ang) * dist * 1.1) + 'px';
+      s.style.top = (c.y + R * 0.15 + Math.sin(ang) * dist * 0.75) + 'px';
+      s.style.setProperty('--s', rnd(7, 16).toFixed(0) + 'px');
+      s.style.setProperty('--t', rnd(1.8, 3.2).toFixed(2) + 's');
+      s.style.setProperty('--d', rnd(0, 2.5).toFixed(2) + 's');
+      frag.appendChild(s);
+    }
+    fx.appendChild(frag);
+    setTimeout(function () { for (var k = 0; k < old.length; k++) if (old[k].parentNode) old[k].parentNode.removeChild(old[k]); }, 2500);
+  }
+
+  // ---------- ovládání ----------
+  function button(text, cls, handler, disabled) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ' + cls;
+    b.textContent = text;
+    b.disabled = !!disabled;
+    b.addEventListener('click', handler);
+    return b;
+  }
+
+  function renderControls() {
+    controls.innerHTML = '';
+    notice.innerHTML = '';
+    if (storageMsg) {
+      var w = document.createElement('div');
+      w.className = 'warn';
+      w.textContent = storageMsg;
+      notice.appendChild(w);
+    }
+    if (state.current === null) {
+      if (finished()) controls.appendChild(button('Všechny dárky jsou rozdané', 'btn-main', function () {}, true));
+      else controls.appendChild(button('Losovat', 'btn-main', draw, busy));
+      return;
+    }
+    if (busy && gifts[state.current - 1] && gifts[state.current - 1].dataset.hold) {
+      controls.appendChild(button('Losuji…', 'btn-main', function () {}, true));
+      return;
+    }
+    if (noAlternative) {
+      var m = document.createElement('div');
+      m.textContent = 'Jiný dárek už není k dispozici. Pořadatel může dítěti dát rezervní dárek.';
+      notice.appendChild(m);
+      notice.appendChild(button('Dítě dostalo rezervní dárek', 'btn-sm', function () { if (!busy) cancelDraw(); }, busy));
+    }
+    controls.appendChild(button('Další', 'btn-main', nextChild, busy));
+    controls.appendChild(button('Losovat jiný', 'btn-sec', drawOther, busy || noAlternative));
+  }
+
+  function announce(text) { announcer.textContent = text; }
+
+  var resizeTimer = null;
+  function onResize() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      layout();
+      if (state.current !== null && !busy) twinklesRefresh();
+    }, 80);
+  }
+  function twinklesRefresh() { clearFx(); twinkles(); }
+  window.addEventListener('resize', onResize);
+  window.addEventListener('orientationchange', onResize);
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(stage);
+
+  // ---------- administrace ----------
+  var overlay = document.getElementById('overlay');
+  var countInput = document.getElementById('countInput');
+  var countErr = document.getElementById('countErr');
+  var actionErr = document.getElementById('actionErr');
+  var adminMain = document.getElementById('adminMain');
+  var confirmBox = document.getElementById('confirmBox');
+  var confirmText = document.getElementById('confirmText');
+  var pendingConfirm = null;
+
+  function inProgress() { return state.confirmed.length > 0 || state.current !== null; }
+
+  function refreshAdmin() {
+    var info = 'Počet dárků: ' + state.total + '. Potvrzeno: ' + state.confirmed.length + '.';
+    if (state.current !== null) info += ' Rozpracovaný tah: dárek č. ' + state.current + '.';
+    if (!storageOk) info += ' Ukládání nefunguje.';
+    document.getElementById('adminInfo').textContent = info;
+    document.getElementById('adminHistory').textContent = state.confirmed.length
+      ? 'Pořadí losování: ' + state.confirmed.join(', ')
+      : 'Zatím nebyl potvrzen žádný dárek.';
+    document.getElementById('cancelDraw').disabled = state.current === null;
+    document.getElementById('undoLast').disabled = !state.confirmed.length;
+  }
+
+  function openAdmin() {
+    if (busy) return;
+    countInput.value = state.total;
+    countErr.textContent = '';
+    actionErr.textContent = '';
+    showConfirm(null);
+    refreshAdmin();
+    overlay.classList.add('show');
+  }
+  function closeAdmin() { overlay.classList.remove('show'); showConfirm(null); }
+  function showConfirm(text, action) {
+    pendingConfirm = action || null;
+    confirmText.textContent = text || '';
+    confirmBox.classList.toggle('show', !!text);
+    adminMain.style.display = text ? 'none' : '';
+  }
+
+  document.getElementById('adminBtn').addEventListener('click', openAdmin);
+  document.getElementById('closeAdmin').addEventListener('click', closeAdmin);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeAdmin(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && overlay.classList.contains('show')) closeAdmin(); });
+  document.getElementById('confirmNo').addEventListener('click', function () { showConfirm(null); });
+  document.getElementById('confirmYes').addEventListener('click', function () {
+    var a = pendingConfirm;
+    showConfirm(null);
+    if (a) a();
+    refreshAdmin();
+  });
+
+  document.getElementById('applyCount').addEventListener('click', function () {
+    countErr.textContent = '';
+    var v = String(countInput.value).trim();
+    if (!/^\d+$/.test(v) || +v < 1 || +v > MAX_TOTAL) { countErr.textContent = 'Zadejte celé číslo od 1 do 60.'; return; }
+    var n = +v;
+    if (n === state.total) { closeAdmin(); return; }
+    if (!inProgress()) { resetAll(n); closeAdmin(); return; }
+    showConfirm('Losování už probíhá. Změnou počtu na ' + n + ' se všechny dárky zavřou a začne nové losování. Pokračovat?', function () { resetAll(n); closeAdmin(); });
+  });
+  countInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') document.getElementById('applyCount').click(); });
+
+  document.getElementById('cancelDraw').addEventListener('click', function () {
+    if (state.current === null) return;
+    showConfirm('Zrušit rozpracovaný tah? Dárek č. ' + state.current + ' se zavře a vrátí mezi dostupné dárky.', function () { cancelDraw(); closeAdmin(); });
+  });
+  document.getElementById('undoLast').addEventListener('click', function () {
+    actionErr.textContent = '';
+    if (state.current !== null) { actionErr.textContent = 'Nejprve dokončete nebo zrušte rozpracovaný tah.'; return; }
+    if (!state.confirmed.length) return;
+    var last = state.confirmed[state.confirmed.length - 1];
+    showConfirm('Vrátit poslední potvrzený los? Dárek č. ' + last + ' se zavře a vrátí mezi dostupné dárky.', function () { undoLast(); closeAdmin(); });
+  });
+  document.getElementById('resetAll').addEventListener('click', function () {
+    showConfirm('Zahájit nové losování? Všechny dárky se zavřou. Počet dárků (' + state.total + ') zůstane zachován.', function () { resetAll(state.total); closeAdmin(); });
+  });
+
+  // ---------- start ----------
+  sharedDefs();
+  load();
+  focus = state.current !== null ? state.current
+    : state.confirmed.length ? state.confirmed[state.confirmed.length - 1]
+    : Math.ceil(state.total / 2);
+  buildGifts();
+  renderGifts();
+  requestAnimationFrame(function () {
+    layout();
+    if (state.current !== null) twinkles();
+    requestAnimationFrame(function () { document.body.classList.remove('no-anim'); });
+  });
+})();
+</script>
+</body>
+</html>
